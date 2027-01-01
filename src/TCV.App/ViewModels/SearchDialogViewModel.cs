@@ -125,8 +125,11 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
 
     // ── Ripgrep-grade options (6.17) ──────────────────────────────────────────
 
-    /// <summary>Honour <c>.gitignore</c> in the searched tree — on by default, as in ripgrep.</summary>
-    [ObservableProperty] private bool _respectGitignore = true;
+    /// <summary>
+    /// Honour <c>.gitignore</c> in the searched tree. Off by default: a file manager that says "found 0"
+    /// about a file the user can see in the panel looks broken.
+    /// </summary>
+    [ObservableProperty] private bool _respectGitignore;
 
     /// <summary>Extra exclusions in gitignore grammar: <c>bin/;obj/;*.min.js</c>.</summary>
     [ObservableProperty] private string _excludePatterns = string.Empty;
@@ -153,6 +156,12 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSearching;
     [ObservableProperty] private string _statusText;
 
+    /// <summary>
+    /// How much the last search left out because of its rules (hidden, system, <c>.gitignore</c>,
+    /// Exclude, VCS folders); empty when nothing was. Shown with the offer to search there too.
+    /// </summary>
+    [ObservableProperty] private string _skippedText = string.Empty;
+
     /// <summary>True when <see cref="StatusText"/> reports a mistake in the form, drawn in the danger colour.</summary>
     [ObservableProperty] private bool _hasError;
 
@@ -173,9 +182,39 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
     // ── Commands ──────────────────────────────────────────────────────────────
 
     [RelayCommand]
-    private async Task Start()
+    private Task Start()
+    {
+        var includeSkipped = _includeSkipped;
+        _includeSkipped = false;
+        return RunSearchAsync(includeSkipped);
+    }
+
+    /// <summary>
+    /// Repeats the search without the rules that left something out. The form keeps its boxes and its
+    /// Exclude list: this is one search, not a change of settings. Runs as <see cref="StartCommand"/>,
+    /// so the two can never walk at the same time.
+    /// </summary>
+    [RelayCommand]
+    private async Task SearchSkipped()
+    {
+        if (StartCommand.IsRunning)
+        {
+            return;
+        }
+
+        _includeSkipped = true;
+        await StartCommand.ExecuteAsync(null);
+    }
+
+    private bool _includeSkipped;
+
+    /// <summary>Clear was pressed during the run: its end must not bring the skipped line back.</summary>
+    private bool _cleared;
+
+    private async Task RunSearchAsync(bool includeSkipped)
     {
         _searchCts?.Cancel();
+        SkippedText = string.Empty;
 
         // Mistakes in the form are reported before anything runs, in the status line — not as a
         // silently ignored field or a search of a folder that is not there.
@@ -189,6 +228,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
 
         _searchCts = new CancellationTokenSource();
         var ct = _searchCts.Token;
+        _cleared = false;
 
         Results.Clear();
         SelectedResults.Clear();
@@ -198,6 +238,12 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
 
         var criteria = BuildCriteria();
         criteria.MaxResults = DefaultResultCap;
+        if (includeSkipped)
+        {
+            criteria.IncludeSkipped();
+        }
+
+        var skippedInArchives = new SkipTally();
         var engine = new SearchEngine(_vfs);
 
         // A progress callback that arrives after the final status must not overwrite it.
@@ -209,6 +255,12 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
             {
                 finished = true;
                 StatusText = text;
+                // A folder search cannot hit a file, so skipped files are nothing to offer there.
+                SkippedText = _cleared
+                    ? string.Empty
+                    : DescribeSkipped(
+                        engine.SkippedDirectories + skippedInArchives.Directories,
+                        criteria.DirectoriesOnly ? 0 : engine.SkippedFiles + skippedInArchives.Files);
             }
         }
 
@@ -238,7 +290,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
 
             if (!ct.IsCancellationRequested && SearchInsideArchives && CanSearchInsideArchives && !truncated)
             {
-                await foreach (var vm in SearchInsideArchivesAsync(criteria, ct))
+                await foreach (var vm in SearchInsideArchivesAsync(criteria, skippedInArchives, ct))
                 {
                     Results.Add(vm);
                     count++;
@@ -250,11 +302,11 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
                 }
             }
 
-            Finish(Summarize(ct.IsCancellationRequested ? "Search_Stopped" : "Search_Done", count, truncated, engine));
+            Finish(Summarize(ct.IsCancellationRequested ? "Search_Stopped" : "Search_Done", count, truncated, includeSkipped, engine));
         }
         catch (OperationCanceledException)
         {
-            Finish(Summarize("Search_Stopped", count, truncated, engine));
+            Finish(Summarize("Search_Stopped", count, truncated, includeSkipped, engine));
         }
         catch (ArgumentException ex)
         {
@@ -268,9 +320,20 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static string Summarize(string key, int count, bool truncated, SearchEngine engine)
+    private static string DescribeSkipped(int directories, int files) =>
+        directories + files == 0
+            ? string.Empty
+            : string.Format(LocalizationManager.Get("Search_Skipped"), directories, files);
+
+    private static string Summarize(string key, int count, bool truncated, bool includeSkipped, SearchEngine engine)
     {
         var text = string.Format(LocalizationManager.Get(key), count);
+        if (includeSkipped)
+        {
+            // The form still shows the rules, so the line says they did not apply this time.
+            text += LocalizationManager.Get("Search_WithSkipped");
+        }
+
         if (truncated)
         {
             text += LocalizationManager.Get("Search_Truncated");
@@ -296,9 +359,11 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
     private void Clear()
     {
         _searchCts?.Cancel();
+        _cleared = true;
         Results.Clear();
         SelectedResults.Clear();
         HasError = false;
+        SkippedText = string.Empty;
         StatusText = LocalizationManager.Get("Search_Ready");
     }
 
@@ -511,6 +576,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
     /// </summary>
     private async IAsyncEnumerable<SearchResultViewModel> SearchInsideArchivesAsync(
         SearchCriteria criteria,
+        SkipTally skipped,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         var walkCriteria = CloneStructure(criteria);
@@ -524,7 +590,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
         {
             var windowsPath = archive.Path.Value.Replace('/', Path.DirectorySeparatorChar);
             var batch = await Task.Run(
-                () => CollectArchiveResultsAsync(windowsPath, criteria, ct, _archivePlugin), ct);
+                () => CollectArchiveResultsAsync(windowsPath, criteria, skipped, ct, _archivePlugin), ct);
             foreach (var vm in batch)
             {
                 yield return vm;
@@ -533,7 +599,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
     }
 
     private static async Task<List<SearchResultViewModel>> CollectArchiveResultsAsync(
-        string archivePath, SearchCriteria criteria, CancellationToken ct, IArchivePlugin? archivePlugin)
+        string archivePath, SearchCriteria criteria, SkipTally skipped, CancellationToken ct, IArchivePlugin? archivePlugin)
     {
         var results = new List<SearchResultViewModel>();
         IVirtualFileSystem? archiveFs = null;
@@ -561,11 +627,21 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
             {
                 results.Add(new SearchResultViewModel(result, archivePath));
             }
+
+            skipped.Directories += archiveSearch.SkippedDirectories;
+            skipped.Files += archiveSearch.SkippedFiles;
         }
         catch (OperationCanceledException) { throw; }
         catch { /* skip unreadable archives */ }
         finally { archiveFs?.Dispose(); }
         return results;
+    }
+
+    /// <summary>What the rules left out inside archives; they are searched one at a time.</summary>
+    private sealed class SkipTally
+    {
+        public int Directories { get; set; }
+        public int Files { get; set; }
     }
 
     /// <summary>The walk-shaping part of the criteria only: no name, size, date or content filters.</summary>
@@ -594,6 +670,7 @@ public partial class SearchDialogViewModel : ObservableObject, IDisposable
         RespectGitignore = false,
         IncludeHidden = c.IncludeHidden,
         IncludeSystem = c.IncludeSystem,
+        SkipDirectories = c.SkipDirectories,
         FilesOnly = c.FilesOnly,
         DirectoriesOnly = c.DirectoriesOnly,
         MinSizeBytes = c.MinSizeBytes,

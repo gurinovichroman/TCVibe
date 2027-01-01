@@ -297,6 +297,48 @@ public sealed class TransferQueueFtpTests : IDisposable
         second.Status.Should().Be(TransferStatus.Complete, second.ErrorMessage);
     }
 
+    /// <summary>The file is whole, only the «226» is missing (TRAP-115).</summary>
+    [Fact]
+    public async Task Download_WholeFileButNoReply_IsComplete_AndTheNextItemConnectsAfresh()
+    {
+        _server.Seed("/a.bin", 1000);
+        _server.Seed("/b.bin", 1000);
+        _server.DownloadReplyGate = new TaskCompletionSource();
+        using var queue = new TransferQueue { FtpReplyWait = TimeSpan.FromSeconds(1) };
+        var (first, second) = (Download("a.bin"), Download("b.bin"));
+
+        queue.EnqueueRange([first, second]);
+
+        (await FinishedAsync(first, second)).Should().BeTrue();
+        first.Status.Should().Be(TransferStatus.Complete, first.ErrorMessage);
+        second.Status.Should().Be(TransferStatus.Complete, second.ErrorMessage);
+        new FileInfo(first.DestinationPath).Length.Should().Be(1000);
+        _server.ConnectionCount.Should().BeGreaterThan(1);
+    }
+
+    /// <summary>An old copy of the very same length is not the file that never came (TRAP-115).</summary>
+    [Fact]
+    public async Task Download_NothingCameOverAnOldCopyOfTheSameLength_IsAnError()
+    {
+        _server.Seed("/old.bin", 1000);
+        _server.NeverAnswersRetr = true;
+        using var queue = new TransferQueue { FtpReplyWait = TimeSpan.FromSeconds(1) };
+        var item = new TransferItem
+        {
+            SourcePath = "/old.bin",
+            DestinationPath = Path.Combine(_dir, "old.bin"),
+            Connection = _server.Connection,
+            Direction = TransferDirection.Download,
+            OverwriteExisting = true,
+        };
+        File.WriteAllBytes(item.DestinationPath, new byte[1000]);
+
+        queue.Enqueue(item);
+
+        (await FinishedAsync(item)).Should().BeTrue();
+        item.Status.Should().Be(TransferStatus.Failed);
+    }
+
     private TransferItem Upload(string name)
     {
         var local = Path.Combine(_dir, name);

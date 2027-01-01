@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Ausschließen:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">.gitignore-Syntax, durch ";" getrennt: bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">.gitignore berücksichtigen</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Lässt aus, was in der .gitignore des Projekts steht: Build-Ausgaben, heruntergeladene Pakete, Protokolle. Nützlich bei der Inhaltssuche im Code; ohne Häkchen werden alle Dateien durchsucht.</sys:String>
     <sys:String x:Key="Search_Encoding">Codierung:</sys:String>
     <sys:String x:Key="Search_Context">Kontext:</sys:String>
     <sys:String x:Key="Search_Size">Größe:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (Ergebnislimit erreicht — die Suche eingrenzen, um den Rest zu sehen)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · {0} Ordner konnten nicht gelesen werden</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} Dateien übersprungen: der Ausdruck brauchte zu lange</sys:String>
+    <sys:String x:Key="Search_Skipped">Durch Regeln übersprungen: Ordner {0}, Dateien {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Auch dort suchen</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Ausgelassen: versteckte und Systemdateien, .gitignore, das Feld „Ausschließen“ sowie die Ordner .git, .hg und .svn. Ein übersprungener Ordner zählt einmal. Die Schaltfläche sucht erneut und schließt all das ein; die Einstellungen oben bleiben unverändert.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, einschließlich Übersprungenem</sys:String>
     <sys:String x:Key="Search_RegexError">Ungültiger Ausdruck: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Nichts ausgewählt</sys:String>
     <sys:String x:Key="Search_MountGone">Kein Panel zeigt {0} mehr, daher kann der Treffer nicht geöffnet werden. Erneut öffnen und dort suchen.</sys:String>
@@ -2004,7 +2009,7 @@ Beim Hochladen werden diese Änderungen auf dem Server ersetzt. Die Kopie auf de
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Schließt alle Tabs des Panels außer dem aktuellen; gesperrte Tabs bleiben.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Sperrt den Tab auf seinen Ordner (Schlosssymbol): Er lässt sich nicht schließen und öffnet bei jeder Rückkehr wieder diesen Ordner. Erneut ausführen zum Entsperren.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Gibt dem Tab einen eigenen Namen statt des Ordnernamens (auch Doppelklick auf den Tab). Ein leerer Name stellt den Ordnernamen wieder her.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Dateisuche: nach Namensmaske oder regulärem Ausdruck, nach Inhalt, Größe und Attributen, auch in Archiven und unter Beachtung von .gitignore; Kriterien können als Vorgaben gespeichert werden. „Im Panel anzeigen“ listet die Treffer im aktiven Panel auf, wo die üblichen Befehle auf sie wirken. Durchsucht lokale Datenträger.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Dateisuche: nach Namensmaske oder regulärem Ausdruck, nach Inhalt, Größe und Attributen, auch in Archiven und auf Wunsch unter Beachtung von .gitignore; Kriterien können als Vorgaben gespeichert werden. „Im Panel anzeigen“ listet die Treffer im aktiven Panel auf, wo die üblichen Befehle auf sie wirken. Durchsucht lokale Datenträger.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Stapelumbenennung mit einer Vorlage ([N] Name, [E] Erweiterung, [C] Zähler, [D] und [T] Datum und Uhrzeit, [P] Ordner), Ersetzen mit regulären Ausdrücken, Einfügen und Löschen von Zeichen sowie Groß-/Kleinschreibung. Die Vorschau zeigt Konflikte sofort; „Umbenennen“ schließt das Fenster, und der Stapel läuft im Hintergrund; „Umbenennen rückgängig“ im Vorgangsprotokoll stellt die alten Namen wieder her (auf einem Server, sobald ein Panel mit ihm verbunden ist). In einem ZIP-Archiv ist der ganze Stapel ein einziges Neuschreiben des Archivs, ganz oder gar nicht; andere Archivformate sind schreibgeschützt.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Verlauf der Dateivorgänge, Ihrer und der von Agenten: Kopieren, Verschieben, Löschen, Umbenennen, Erstellen, Packen und Entpacken, Downloads und Uploads (die Übertragungswarteschlange und das Speichern einer von einem Server geöffneten Datei), mit Ergebnis und Fehlern. Eine Zeile kann als wiederverwendbare Operation gespeichert werden. Das Einzige, was das Protokoll rückgängig machen kann, ist ein Umbenennungsstapel der KI-Umbenennung (Umbenennen rückgängig); für alles andere ist der Weg zurück der Papierkorb.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Zeigt die mit „Im Hintergrund“ ausgeblendeten Fortschrittsfenster wieder an. Kopieren, Verschieben oder Löschen läuft bei ausgeblendetem Fenster weiter; die Statusleiste zeigt, wie viele Vorgänge im Hintergrund laufen und wie weit sie sind, und ein Klick darauf listet sie auf, jeden mit seinem Fortschritt oder „wartet“, um sein Fenster anzuzeigen oder ihn abzubrechen. Vorgänge mit einem Server auf einer Seite laufen neben denen auf dem Datenträger, sodass ein langer Download kein lokales Kopieren aufhält.</sys:String>

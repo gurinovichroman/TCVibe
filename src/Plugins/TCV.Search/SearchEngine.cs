@@ -53,6 +53,8 @@ public sealed class SearchEngine
     private int _files;
     private int _unreadable;
     private int _timedOut;
+    private int _skippedDirectories;
+    private int _skippedFiles;
 
     public SearchEngine(IVirtualFileSystem vfs)
     {
@@ -74,6 +76,15 @@ public sealed class SearchEngine
 
     /// <summary>Files skipped because the regex ran out of its time budget on one of their lines.</summary>
     public int TimedOutFiles => Volatile.Read(ref _timedOut);
+
+    /// <summary>
+    /// Folders the walk left out because of a rule: hidden or system, <c>.gitignore</c>, an exclude mask,
+    /// <see cref="SearchCriteria.SkipDirectories"/>. Each counts once; what it holds is not known.
+    /// </summary>
+    public int SkippedDirectories => Volatile.Read(ref _skippedDirectories);
+
+    /// <summary>Files left out by the same rules, whether or not their name would have matched.</summary>
+    public int SkippedFiles => Volatile.Read(ref _skippedFiles);
 
     /// <summary>Optional progress sink, called from the search thread at most a few times a second.</summary>
     public IProgress<SearchProgress>? Progress { get; set; }
@@ -125,7 +136,19 @@ public sealed class SearchEngine
     private void Reset()
     {
         WasTruncated = false;
-        _directories = _files = _unreadable = _timedOut = 0;
+        _directories = _files = _unreadable = _timedOut = _skippedDirectories = _skippedFiles = 0;
+    }
+
+    private void CountSkipped(IFileEntry entry)
+    {
+        if (entry.IsDirectory)
+        {
+            Interlocked.Increment(ref _skippedDirectories);
+        }
+        else
+        {
+            Interlocked.Increment(ref _skippedFiles);
+        }
     }
 
     // ── Pipeline plumbing ─────────────────────────────────────────────────────
@@ -305,11 +328,13 @@ public sealed class SearchEngine
             // Skip hidden/system unless requested
             if (!criteria.IncludeHidden && entry.Attributes.HasFlag(FileAttributes.Hidden))
             {
+                CountSkipped(entry);
                 continue;
             }
 
             if (!criteria.IncludeSystem && entry.Attributes.HasFlag(FileAttributes.System))
             {
+                CountSkipped(entry);
                 continue;
             }
 
@@ -318,11 +343,13 @@ public sealed class SearchEngine
 
             if (criteria.RespectGitignore && frame.Scope.IsIgnoredEntry(ignoreRelative, entry.IsDirectory))
             {
+                CountSkipped(entry);
                 continue;
             }
 
             if (criteria.ExcludeRules.MatchEntry(relative, entry.IsDirectory) == true)
             {
+                CountSkipped(entry);
                 continue;
             }
 
@@ -330,6 +357,7 @@ public sealed class SearchEngine
             {
                 if (criteria.SkipDirectories.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))
                 {
+                    CountSkipped(entry);
                     continue;
                 }
 

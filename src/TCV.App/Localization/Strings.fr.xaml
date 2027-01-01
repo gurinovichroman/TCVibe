@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Exclure :</sys:String>
     <sys:String x:Key="Search_ExcludeHint">Syntaxe .gitignore, séparée par ";" : bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">Respecter .gitignore</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Ignore ce que liste le .gitignore du projet : fichiers générés, paquets téléchargés, journaux. Utile pour chercher dans le contenu du code ; si la case est décochée, tous les fichiers sont examinés.</sys:String>
     <sys:String x:Key="Search_Encoding">Encodage :</sys:String>
     <sys:String x:Key="Search_Context">Contexte :</sys:String>
     <sys:String x:Key="Search_Size">Taille :</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (limite de résultats atteinte — affinez la recherche pour voir le reste)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · {0} dossiers illisibles</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} fichiers ignorés : l'expression a pris trop de temps sur eux</sys:String>
+    <sys:String x:Key="Search_Skipped">Ignorés selon les règles : dossiers {0}, fichiers {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Y chercher aussi</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Laissés de côté : fichiers cachés et système, .gitignore, champ « Exclure » et dossiers .git, .hg et .svn. Un dossier ignoré compte une seule fois. Le bouton relance la recherche en incluant le tout ; les réglages ci-dessus ne changent pas.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, éléments ignorés compris</sys:String>
     <sys:String x:Key="Search_RegexError">Expression non valide : {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Rien de sélectionné</sys:String>
     <sys:String x:Key="Search_MountGone">Aucun panneau n'affiche plus {0}, le résultat ne peut donc pas être ouvert. Rouvrez-le et relancez la recherche.</sys:String>
@@ -2004,7 +2009,7 @@ L'envoi remplace maintenant ces changements sur le serveur. Remplacer la copie d
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Ferme tous les onglets du panneau sauf l'onglet courant ; les onglets verrouillés restent.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Verrouille l'onglet sur son dossier (icône de cadenas) : il ne peut pas être fermé et, chaque fois que vous y revenez, il rouvre ce dossier. Relancez la commande pour déverrouiller.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Donne à l'onglet un nom propre à la place du nom du dossier (aussi par double-clic sur l'onglet). Un nom vide rétablit le nom du dossier.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Recherche de fichiers : par masque de nom ou expression régulière, par contenu, taille et attributs, y compris dans les archives et en respectant .gitignore ; les critères peuvent être enregistrés comme préréglages. Afficher dans le panneau liste les résultats dans le panneau actif, où les commandes habituelles s'appliquent. Recherche sur les disques locaux.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Recherche de fichiers : par masque de nom ou expression régulière, par contenu, taille et attributs, y compris dans les archives et, au choix, en respectant .gitignore ; les critères peuvent être enregistrés comme préréglages. Afficher dans le panneau liste les résultats dans le panneau actif, où les commandes habituelles s'appliquent. Recherche sur les disques locaux.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Renommage par lot avec un modèle ([N] nom, [E] extension, [C] compteur, [D] et [T] date et heure, [P] dossier), remplacement par expression régulière, insertion et suppression de caractères, et changements de casse. L'aperçu montre les conflits tout de suite ; Renommer ferme la fenêtre et le lot s'exécute en arrière-plan ; « Annuler le renommage » dans le journal des opérations rend les anciens noms (sur un serveur, une fois un panneau connecté à celui-ci). Dans une archive ZIP, tout le lot est une seule réécriture de l'archive, tout ou rien ; les autres formats d'archive sont en lecture seule.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Historique des opérations sur les fichiers, les vôtres et celles des agents : copie, déplacement, suppression, renommage, création, compression et décompression, téléchargements et envois (la file de transfert et les enregistrements d'un fichier ouvert depuis un serveur), avec résultat et erreurs. Une ligne peut être enregistrée comme opération réutilisable. La seule chose que le journal peut annuler est un lot de renommage ou un renommage par IA (Annuler le renommage) ; pour le reste, le retour passe par la Corbeille.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Réaffiche les fenêtres de progression masquées avec « En arrière-plan ». Une copie, un déplacement ou une suppression continue pendant que sa fenêtre est masquée ; la barre d'état indique combien d'opérations tournent en arrière-plan et où elles en sont, et un clic dessus les liste, chacune avec sa progression ou « en attente », pour afficher sa fenêtre ou l'annuler. Les opérations avec un serveur d'un côté s'exécutent à côté de celles sur le disque : un long téléchargement ne retarde pas une copie locale.</sys:String>

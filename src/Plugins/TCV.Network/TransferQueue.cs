@@ -674,15 +674,18 @@ public sealed class TransferQueue : IDisposable
     /// <summary>How long the library's own transfer waits for the final reply (<see cref="FtpFinalReply.WithPatienceAsync"/>); tests shorten it.</summary>
     internal TimeSpan FtpReplyWait { get; init; } = FtpFinalReply.DefaultWait;
 
+    /// <summary>A download's reply comes at once (<see cref="FtpFinalReply.DefaultDownloadWait"/>): nothing is left to commit.</summary>
+    private TimeSpan FtpDownloadReplyWait =>
+        FtpReplyWait < FtpFinalReply.DefaultDownloadWait ? FtpReplyWait : FtpFinalReply.DefaultDownloadWait;
+
     private async Task TransferOverFtpAsync(AsyncFtpClient client, TransferItem item, CancellationToken ct)
     {
         var progress = new FtpProgressWrapper(item);
 
         if (item.Direction == TransferDirection.Download)
         {
-            ReconcileSource(item,
-                await client.GetFileSize(item.SourcePath, -1, ct),
-                await client.GetModifiedTime(item.SourcePath, ct));
+            var size = await client.GetFileSize(item.SourcePath, -1, ct);
+            ReconcileSource(item, size, await client.GetModifiedTime(item.SourcePath, ct));
             var resuming = CanResumeDownload(item);
 
             // Resume only continues a transfer this queue started, onto a file of exactly the length
@@ -694,13 +697,25 @@ public sealed class TransferQueue : IDisposable
             }
 
             item.OwnsLocalFile = true;
-            var status = await FtpFinalReply.WithPatienceAsync(client, FtpReplyWait, () => client.DownloadFile(
-                item.DestinationPath,
-                item.SourcePath,
-                resuming ? FtpLocalExists.Resume : FtpLocalExists.Overwrite,
-                token: ct,
-                progress: progress));
-            EnsureFtpSucceeded(status, item.SourcePath);
+            try
+            {
+                var status = await FtpFinalReply.WithPatienceAsync(client, FtpDownloadReplyWait, () => client.DownloadFile(
+                    item.DestinationPath,
+                    item.SourcePath,
+                    resuming ? FtpLocalExists.Resume : FtpLocalExists.Overwrite,
+                    token: ct,
+                    progress: progress));
+                EnsureFtpSucceeded(status, item.SourcePath);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested
+                                       && NetworkErrors.Find<TimeoutException>(ex) is not null
+                                       && size > 0 && progress.Received == size
+                                       && new FileInfo(item.DestinationPath) is { Exists: true } local && local.Length == size)
+            {
+                // Every byte the server announced is here and only its last word is missing
+                // (TRAP-115). The word may still come, so the connection is not kept for the next item.
+                await DropWithoutQuitAsync(client);
+            }
         }
         else
         {
@@ -725,6 +740,19 @@ public sealed class TransferQueue : IDisposable
                 progress: progress));
 
             EnsureFtpSucceeded(status, item.SourcePath);
+        }
+    }
+
+    private static async Task DropWithoutQuitAsync(AsyncFtpClient client)
+    {
+        client.Config.DisconnectWithQuit = false;
+        try
+        {
+            await client.Disconnect(CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            // Closed either way: the next item connects afresh.
         }
     }
 
@@ -1104,8 +1132,15 @@ public sealed class TransferQueue : IDisposable
 
         public FtpProgressWrapper(TransferItem item) => _item = item;
 
+        /// <summary>
+        /// How far this run got, 0 before any data: a file of the right length may be an old one the
+        /// download never reached (TRAP-115).
+        /// </summary>
+        public long Received { get; private set; }
+
         public void Report(FtpProgress value)
         {
+            Received = value.TransferredBytes;
             _item.BytesTransferred = value.TransferredBytes;
             if (value.Progress > 0)
             {

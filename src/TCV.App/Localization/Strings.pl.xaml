@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Wyklucz:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">Składnia .gitignore, rozdzielona średnikiem ";": bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">Uwzględniaj .gitignore</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Pomija to, co wymienia .gitignore projektu: wyniki kompilacji, pobrane pakiety, logi. Przydatne przy przeszukiwaniu treści kodu; bez zaznaczenia przeszukiwane są wszystkie pliki.</sys:String>
     <sys:String x:Key="Search_Encoding">Kodowanie:</sys:String>
     <sys:String x:Key="Search_Context">Kontekst:</sys:String>
     <sys:String x:Key="Search_Size">Rozmiar:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (osiągnięto limit wyników — zawęź wyszukiwanie, aby zobaczyć resztę)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · nie można odczytać folderów: {0}</sys:String>
     <sys:String x:Key="Search_TimedOut"> · pominięto plików: {0}: wyrażenie trwało na nich zbyt długo</sys:String>
+    <sys:String x:Key="Search_Skipped">Pominięto zgodnie z regułami: foldery: {0}, pliki: {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Szukaj także w nich</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Pominięte: pliki ukryte i systemowe, .gitignore, pole „Wyklucz” oraz foldery .git, .hg i .svn. Pominięty folder liczy się raz. Przycisk powtarza wyszukiwanie z uwzględnieniem ich wszystkich; ustawienia powyżej się nie zmieniają.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, łącznie z pominiętymi</sys:String>
     <sys:String x:Key="Search_RegexError">Nieprawidłowe wyrażenie: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Nic nie zaznaczono</sys:String>
     <sys:String x:Key="Search_MountGone">Żaden panel nie pokazuje już {0}, więc nie można otworzyć trafienia. Otwórz je ponownie i szukaj tam.</sys:String>
@@ -2004,7 +2009,7 @@ Wysłanie teraz zastąpi te zmiany na serwerze. Zastąpić kopię na serwerze?</
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Zamyka wszystkie karty panelu poza bieżącą; zablokowane karty zostają.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Blokuje kartę na jej folderze (ikona kłódki): nie można jej zamknąć, a przy każdym powrocie do niej otwiera ten folder. Uruchom ponownie, aby odblokować.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Nadaje karcie własną nazwę zamiast nazwy folderu (także dwukrotne kliknięcie karty). Pusta nazwa przywraca nazwę folderu.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Wyszukiwanie plików: według maski nazwy lub wyrażenia regularnego, zawartości, rozmiaru i atrybutów, także wewnątrz archiwów i z uwzględnieniem .gitignore; kryteria można zapisać jako ustawienia wstępne. Pokaż w panelu wyświetla trafienia w aktywnym panelu, gdzie działają na nich zwykłe polecenia. Przeszukuje dyski lokalne.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Wyszukiwanie plików: według maski nazwy lub wyrażenia regularnego, zawartości, rozmiaru i atrybutów, także wewnątrz archiwów i, opcjonalnie, z uwzględnieniem .gitignore; kryteria można zapisać jako ustawienia wstępne. Pokaż w panelu wyświetla trafienia w aktywnym panelu, gdzie działają na nich zwykłe polecenia. Przeszukuje dyski lokalne.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Zbiorcza zmiana nazw według szablonu ([N] nazwa, [E] rozszerzenie, [C] licznik, [D] i [T] data i godzina, [P] folder), zamiana wyrażeniem regularnym, wstawianie i usuwanie znaków oraz zmiana wielkości liter. Podgląd od razu pokazuje konflikty; Zmień nazwę zamyka okno, a partia działa w tle; „Cofnij zmianę nazw” w dzienniku operacji przywraca stare nazwy (na serwerze, gdy panel jest z nim połączony). W archiwum ZIP cała partia to jedno przepisanie archiwum, wszystko albo nic; pozostałe formaty archiwów są tylko do odczytu.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Historia operacji na plikach, użytkownika i agentów: kopiowanie, przenoszenie, usuwanie, zmiana nazwy, tworzenie, pakowanie i rozpakowywanie, pobrania i wysyłki (kolejka transferu i zapisy pliku otwartego z serwera), z wynikiem i błędami. Wiersz można zapisać jako operację wielokrotnego użytku. Dziennik może cofnąć tylko jedno: partię zmian nazw lub zmianę nazw przez AI (Cofnij zmianę nazw); w pozostałych przypadkach drogą powrotną jest Kosz.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Ponownie pokazuje okna postępu ukryte przyciskiem „W tle”. Kopiowanie, przenoszenie lub usuwanie trwa dalej przy ukrytym oknie; pasek stanu pokazuje, ile operacji działa w tle i jak daleko zaszły, a kliknięcie go pokazuje ich listę, każdą z postępem lub „w kolejce”, by pokazać jej okno albo ją anulować. Operacje z serwerem po jednej stronie działają obok operacji na dysku, więc długie pobieranie nie wstrzymuje lokalnego kopiowania.</sys:String>

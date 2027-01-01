@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Excluir:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">Sintaxis de .gitignore, separada por ";": bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">Respetar .gitignore</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Omite lo que figura en el .gitignore del proyecto: resultados de compilación, paquetes descargados, registros. Útil al buscar en el contenido del código; sin marcar, se busca en todos los archivos.</sys:String>
     <sys:String x:Key="Search_Encoding">Codificación:</sys:String>
     <sys:String x:Key="Search_Context">Contexto:</sys:String>
     <sys:String x:Key="Search_Size">Tamaño:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (se alcanzó el límite de resultados: acote la búsqueda para ver el resto)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · no se pudieron leer {0} carpetas</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} archivos omitidos: la expresión tardó demasiado en ellos</sys:String>
+    <sys:String x:Key="Search_Skipped">Omitidos por las reglas: carpetas {0}, archivos {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Buscar también ahí</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Se omiten los archivos ocultos y de sistema, lo indicado en .gitignore y en el campo «Excluir», y las carpetas .git, .hg y .svn. Una carpeta omitida cuenta una sola vez. El botón repite la búsqueda incluyéndolo todo; los ajustes de arriba no cambian.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, incluidos los omitidos</sys:String>
     <sys:String x:Key="Search_RegexError">Expresión no válida: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">No hay nada seleccionado</sys:String>
     <sys:String x:Key="Search_MountGone">Ningún panel muestra ya {0}, así que no se puede abrir el resultado. Ábralo de nuevo y busque allí.</sys:String>
@@ -2004,7 +2009,7 @@ Si lo sube ahora, se reemplazarán esos cambios en el servidor. ¿Reemplazar la 
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Cierra todas las pestañas del panel excepto la actual; las pestañas bloqueadas se quedan.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Bloquea la pestaña en su carpeta (icono de candado): no se puede cerrar y, cada vez que se vuelve a ella, se reabre esa carpeta. Ejecútelo de nuevo para desbloquear.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Da a la pestaña un nombre propio en lugar del nombre de la carpeta (también con doble clic en la pestaña). Un nombre vacío restaura el nombre de la carpeta.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Búsqueda de archivos: por máscara de nombre o expresión regular, por contenido, tamaño y atributos, también dentro de archivos comprimidos y respetando .gitignore; los criterios se pueden guardar como ajustes preestablecidos. Mostrar en el panel enumera los resultados en el panel activo, donde los comandos habituales actúan sobre ellos. Busca en discos locales.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Búsqueda de archivos: por máscara de nombre o expresión regular, por contenido, tamaño y atributos, también dentro de archivos comprimidos y, si se desea, respetando .gitignore; los criterios se pueden guardar como ajustes preestablecidos. Mostrar en el panel enumera los resultados en el panel activo, donde los comandos habituales actúan sobre ellos. Busca en discos locales.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Cambio de nombre por lotes con una plantilla ([N] nombre, [E] extensión, [C] contador, [D] y [T] fecha y hora, [P] carpeta), reemplazo con expresiones regulares, inserción y eliminación de caracteres y cambios de mayúsculas y minúsculas. La vista previa muestra los conflictos al instante; Cambiar nombre cierra la ventana y el lote se ejecuta en segundo plano; «Deshacer cambio de nombre» en el registro de operaciones devuelve los nombres anteriores (en un servidor, cuando un panel esté conectado a él). Dentro de un archivo ZIP todo el lote es una sola reescritura del archivo, todo o nada; los demás formatos de archivo comprimido son de solo lectura.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Historial de las operaciones con archivos, suyas y de los agentes: copiar, mover, eliminar, cambiar nombre, crear, comprimir y extraer, descargas y subidas (la cola de transferencia y los guardados de un archivo abierto desde un servidor), con resultado y errores. Una línea se puede guardar como operación reutilizable. Lo único que el registro puede deshacer es un lote de cambios de nombre o el cambio de nombre con IA (Deshacer cambio de nombre); para el resto, el camino de vuelta es la Papelera de reciclaje.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Vuelve a mostrar las ventanas de progreso ocultadas con «En segundo plano». Una copia, un traslado o un borrado sigue en marcha con su ventana oculta; la barra de estado muestra cuántas operaciones hay en segundo plano y cuánto han avanzado, y un clic en ella las lista, cada una con su progreso o «en cola», para mostrar su ventana o cancelarla. Las operaciones con un servidor en un lado se ejecutan junto a las del disco, así que una descarga larga no retrasa una copia local.</sys:String>

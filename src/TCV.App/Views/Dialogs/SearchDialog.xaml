@@ -100,6 +100,7 @@
                          Text="{Binding ExcludePatterns, UpdateSourceTrigger=PropertyChanged}"/>
                 <WrapPanel Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="2" Margin="8,0,0,0">
                     <CheckBox Content="{DynamicResource Search_Gitignore}" IsChecked="{Binding RespectGitignore}"
+                              ToolTip="{DynamicResource Search_GitignoreHint}"
                               VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Orientation="Horizontal">
                         <Label Content="{DynamicResource Search_Encoding}" Target="{Binding ElementName=EncodingBox}" VerticalAlignment="Center"/>
@@ -203,17 +204,28 @@
                      Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"/>
 
         <!-- Status bar; a mistake in the form is drawn in the danger colour -->
-        <TextBlock Grid.Row="3" Text="{Binding StatusText}" Margin="0,4,0,4" TextWrapping="Wrap">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasError}" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <WrapPanel Grid.Row="3" Margin="0,4,0,4">
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- What the rules left out, and the way to search there too -->
+            <StackPanel Orientation="Horizontal"
+                        Visibility="{Binding SkippedText, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding SkippedText}" VerticalAlignment="Center" Margin="0,0,8,0"
+                           ToolTip="{DynamicResource Search_SkippedHint}"/>
+                <Button Content="{DynamicResource Search_IncludeSkipped}" Command="{Binding SearchSkippedCommand}"
+                        ToolTip="{DynamicResource Search_SkippedHint}" Padding="8,2"/>
+            </StackPanel>
+        </WrapPanel>
 
         <!-- Buttons -->
         <DockPanel Grid.Row="4" LastChildFill="False">

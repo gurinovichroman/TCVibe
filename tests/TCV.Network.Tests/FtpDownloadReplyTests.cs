@@ -71,9 +71,59 @@ public sealed class FtpDownloadReplyTests : IDisposable
         (await reading.Should().ThrowAsync<IOException>()).Which.Message.Should().Contain("426");
     }
 
+    /// <summary>Every byte is here, the «226» never comes (TRAP-115).</summary>
     [Fact]
-    public async Task ReadToTheEnd_ServerSaysNothing_IsNotTakenForTheWholeFile()
+    public async Task ReadToTheEnd_WholeFileButNoReply_GivesTheWholeFile()
     {
+        _server.DownloadReplyGate = new TaskCompletionSource();
+        using var fs = new FtpFileSystem(_server.Connection) { DownloadReplyWait = TimeSpan.FromMilliseconds(500) };
+
+        await using var input = await fs.OpenReadAsync(Source);
+
+        (await ReadAllAsync(input).WaitAsync(Patience)).Should().Be(Size);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadToTheEnd_WholeFileButDataConnectionStaysOpen_GivesTheWholeFile(bool synchronously)
+    {
+        _server.DownloadCloseGate = new TaskCompletionSource();
+        using var fs = new FtpFileSystem(_server.Connection) { DownloadReplyWait = TimeSpan.FromMilliseconds(500) };
+
+        await using var input = await fs.OpenReadAsync(Source);
+        using var copy = new MemoryStream();
+        await (synchronously ? Task.Run(() => input.CopyTo(copy)) : input.CopyToAsync(copy)).WaitAsync(Patience);
+
+        copy.Length.Should().Be(Size);
+    }
+
+    [Fact]
+    public async Task NextUse_AfterASilentEndOnTheSharedConnection_DoesNotTakeTheLateReplyForItsOwn()
+    {
+        _server.MaxConnections = 1;
+        _server.DownloadReplyGate = new TaskCompletionSource();
+        using var fs = new FtpFileSystem(_server.Connection) { DownloadReplyWait = TimeSpan.FromMilliseconds(500) };
+        (await fs.GetEntryAsync(Source)).Should().NotBeNull();
+        await using (var input = await fs.OpenReadAsync(Source))
+        {
+            (await ReadAllAsync(input).WaitAsync(Patience)).Should().Be(Size);
+        }
+
+        _server.DownloadReplyGate.SetResult();
+
+        // The stub counts the old connection until it notices the close; the panel would simply retry.
+        (await FtpStubServer.EventuallyAsync(() => _server.ClosedCount >= 2)).Should().BeTrue();
+        (await fs.GetEntryAsync(Source).WaitAsync(Patience))!.Size.Should().Be(Size);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReadToTheEnd_ShortOrUnknownSizeAndNoReply_IsNotTakenForTheWholeFile(bool sizeKnown)
+    {
+        _server.RefusesSize = !sizeKnown;
+        _server.DownloadSendsOnly = Size / 2;
         _server.DownloadReplyGate = new TaskCompletionSource();
         using var fs = new FtpFileSystem(_server.Connection) { DownloadReplyWait = TimeSpan.FromMilliseconds(500) };
 

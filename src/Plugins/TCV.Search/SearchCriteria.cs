@@ -109,6 +109,20 @@ public sealed class SearchCriteria
     /// <summary>Hard cap on results; 0 means unlimited. The walk stops once it is reached.</summary>
     public int MaxResults { get; set; }
 
+    /// <summary>
+    /// Drops every rule that leaves files or folders out of the walk, so the search also covers what
+    /// <see cref="SearchEngine.SkippedFiles"/> and <see cref="SearchEngine.SkippedDirectories"/> counted.
+    /// A new skip rule in the walk belongs here too.
+    /// </summary>
+    public void IncludeSkipped()
+    {
+        RespectGitignore = false;
+        ExcludePatterns = null;
+        IncludeHidden = true;
+        IncludeSystem = true;
+        SkipDirectories = [];
+    }
+
     // ── Compiled matchers (built once) ────────────────────────────────────────
 
     public Regex? CompiledNameRegex { get; private set; }

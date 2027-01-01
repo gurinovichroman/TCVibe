@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Excluir:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">Sintaxe do .gitignore, separada por ";": bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">Respeitar o .gitignore</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Deixa de fora o que consta no .gitignore do projeto: resultados de compilação, pacotes transferidos, registos. Útil ao pesquisar no conteúdo do código; sem a marca, são pesquisados todos os ficheiros.</sys:String>
     <sys:String x:Key="Search_Encoding">Codificação:</sys:String>
     <sys:String x:Key="Search_Context">Contexto:</sys:String>
     <sys:String x:Key="Search_Size">Tamanho:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (limite de resultados atingido — restrinja a pesquisa para ver o resto)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · {0} pastas não puderam ser lidas</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} ficheiros ignorados: a expressão demorou demasiado tempo com eles</sys:String>
+    <sys:String x:Key="Search_Skipped">Ignorados pelas regras: pastas {0}, ficheiros {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Pesquisar também aí</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Ficam de fora os ficheiros ocultos e de sistema, o que consta no .gitignore e no campo «Excluir», e as pastas .git, .hg e .svn. Uma pasta ignorada conta uma só vez. O botão repete a pesquisa incluindo tudo isto; as definições acima não mudam.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, incluindo os ignorados</sys:String>
     <sys:String x:Key="Search_RegexError">Expressão inválida: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Nada selecionado</sys:String>
     <sys:String x:Key="Search_MountGone">Nenhum painel mostra {0}, por isso o resultado não pode ser aberto. Abra-o novamente e pesquise aí.</sys:String>
@@ -2004,7 +2009,7 @@ Carregar agora substitui essas alterações no servidor. Substituir a cópia no 
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Fecha todos os separadores do painel exceto o atual; os separadores bloqueados ficam.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Bloqueia o separador na sua pasta (ícone de cadeado): não pode ser fechado e, sempre que volta a ele, reabre essa pasta. Execute-o de novo para desbloquear.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Dá ao separador um nome próprio em vez do nome da pasta (também com duplo clique no separador). Um nome vazio repõe o nome da pasta.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Pesquisa de ficheiros: por máscara de nome ou expressão regular, por conteúdo, tamanho e atributos, incluindo dentro de arquivos e respeitando .gitignore; os critérios podem ser guardados como predefinições. Mostrar no painel lista as ocorrências no painel ativo, onde os comandos habituais atuam sobre elas. Pesquisa nos discos locais.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Pesquisa de ficheiros: por máscara de nome ou expressão regular, por conteúdo, tamanho e atributos, incluindo dentro de arquivos e, se quiser, respeitando .gitignore; os critérios podem ser guardados como predefinições. Mostrar no painel lista as ocorrências no painel ativo, onde os comandos habituais atuam sobre elas. Pesquisa nos discos locais.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Mudança de nome em lote com um modelo ([N] nome, [E] extensão, [C] contador, [D] e [T] data e hora, [P] pasta), substituição por expressão regular, inserção e eliminação de carateres e mudanças de maiúsculas/minúsculas. A pré-visualização mostra logo os conflitos; Mudar o nome fecha a janela e o lote corre em segundo plano; «Anular mudança de nome» no registo de operações repõe os nomes antigos (num servidor, quando um painel estiver ligado a ele). Dentro de um arquivo ZIP, todo o lote é uma única reescrita do arquivo, tudo ou nada; os outros formatos de arquivo são só de leitura.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Histórico das operações com ficheiros, suas e dos agentes: copiar, mover, eliminar, mudar o nome, criar, compactar e extrair, transferências e carregamentos (a fila de transferências e as gravações de um ficheiro aberto a partir de um servidor), com resultado e erros. Uma linha pode ser guardada como operação reutilizável. A única coisa que o registo pode anular é um lote de mudança de nome ou a mudança de nome por IA (Anular mudança de nome); para o resto, o caminho de volta é a Reciclagem.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Volta a mostrar as janelas de progresso ocultadas com «Em segundo plano». Uma cópia, movimentação ou eliminação continua com a janela oculta; a barra de estado mostra quantas operações estão em segundo plano e quanto avançaram, e um clique nela lista-as, cada uma com o seu progresso ou «em fila», para mostrar a janela ou cancelá-la. As operações com um servidor de um lado correm ao lado das do disco, por isso uma transferência longa não atrasa uma cópia local.</sys:String>

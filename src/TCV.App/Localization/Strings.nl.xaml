@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Uitsluiten:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">.gitignore-syntaxis, gescheiden door ";": bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">.gitignore respecteren</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Slaat over wat in de .gitignore van het project staat: build-uitvoer, gedownloade pakketten, logbestanden. Handig bij zoeken in de inhoud van code; zonder vinkje worden alle bestanden doorzocht.</sys:String>
     <sys:String x:Key="Search_Encoding">Codering:</sys:String>
     <sys:String x:Key="Search_Context">Context:</sys:String>
     <sys:String x:Key="Search_Size">Grootte:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (resultaatlimiet bereikt — verfijn de zoekopdracht om de rest te zien)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · {0} mappen konden niet worden gelezen</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} bestanden overgeslagen: de expressie duurde er te lang op</sys:String>
+    <sys:String x:Key="Search_Skipped">Overgeslagen door regels: mappen {0}, bestanden {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Ook daarin zoeken</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Niet meegenomen: verborgen en systeembestanden, .gitignore, het veld ‘Uitsluiten’ en de mappen .git, .hg en .svn. Een overgeslagen map telt één keer. De knop zoekt opnieuw met dit alles erbij; de instellingen hierboven blijven ongewijzigd.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, inclusief overgeslagen items</sys:String>
     <sys:String x:Key="Search_RegexError">Ongeldige expressie: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Niets geselecteerd</sys:String>
     <sys:String x:Key="Search_MountGone">Geen enkel paneel toont {0} nog, dus het resultaat kan niet worden geopend. Open het opnieuw en zoek daar.</sys:String>
@@ -2004,7 +2009,7 @@ Uploaden vervangt die wijzigingen op de server. De kopie op de server vervangen?
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Sluit alle tabbladen van het paneel behalve het huidige; vergrendelde tabbladen blijven.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Vergrendelt het tabblad op zijn map (slotpictogram): het kan niet worden gesloten, en telkens als u ernaar terugkeert, opent het die map opnieuw. Voer het opnieuw uit om te ontgrendelen.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Geeft het tabblad een eigen naam in plaats van de mapnaam (ook dubbelklikken op het tabblad). Een lege naam herstelt de mapnaam.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Bestanden zoeken: op naammasker of reguliere expressie, op inhoud, grootte en kenmerken, ook in archieven en met inachtneming van .gitignore; criteria kunnen als voorinstellingen worden opgeslagen. Weergeven in paneel toont de resultaten in het actieve paneel, waar de gebruikelijke opdrachten erop werken. Doorzoekt lokale schijven.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Bestanden zoeken: op naammasker of reguliere expressie, op inhoud, grootte en kenmerken, ook in archieven en desgewenst met inachtneming van .gitignore; criteria kunnen als voorinstellingen worden opgeslagen. Weergeven in paneel toont de resultaten in het actieve paneel, waar de gebruikelijke opdrachten erop werken. Doorzoekt lokale schijven.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Hernoemen in reeks met een sjabloon ([N] naam, [E] extensie, [C] teller, [D] en [T] datum en tijd, [P] map), vervangen met reguliere expressies, tekens invoegen en verwijderen, en hoofdlettergebruik wijzigen. Het voorbeeld toont conflicten meteen; Hernoemen sluit het venster en de reeks loopt op de achtergrond; "Hernoeming ongedaan maken" in het bewerkingslogboek zet de oude namen terug (op een server zodra een paneel ermee is verbonden). In een ZIP-archief is de hele reeks één herschrijving van het archief, alles of niets; andere archiefindelingen zijn alleen-lezen.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Geschiedenis van bestandsbewerkingen, van u en van agents: kopiëren, verplaatsen, verwijderen, hernoemen, maken, inpakken en uitpakken, downloads en uploads (de overdrachtswachtrij en opslagen van een bestand dat vanaf een server is geopend), met resultaat en fouten. Een regel kan worden opgeslagen als herbruikbare bewerking. Het enige wat het logboek ongedaan kan maken is een hernoemreeks of AI-hernoemen (Hernoeming ongedaan maken); voor de rest is de Prullenbak de weg terug.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Toont de voortgangsvensters die met Op de achtergrond zijn verborgen opnieuw. Kopiëren, verplaatsen of verwijderen gaat door terwijl het venster verborgen is; de statusbalk toont hoeveel bewerkingen op de achtergrond lopen en hoe ver ze zijn, en een klik erop toont ze in een lijst, elk met zijn voortgang of 'in wachtrij', om het venster te tonen of de bewerking te annuleren. Bewerkingen met een server aan één kant lopen naast die op de schijf, zodat een lange download een lokale kopie niet ophoudt.</sys:String>

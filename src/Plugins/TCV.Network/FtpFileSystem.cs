@@ -371,16 +371,17 @@ public sealed class FtpFileSystem : IVirtualFileSystem, IModifiedTimeWriter, IKe
             try
             {
                 var stream = await open(transfer, remotePath);
-                return new TransferStream(stream, download, reusable =>
+                TransferStream? rented = null;
+                return rented = new TransferStream(stream, download, reusable =>
                 {
-                    if (!download && !reusable)
+                    if (!reusable && (!download || rented!.EndedInSilence))
                     {
-                        // No QUIT behind an upload left unconfirmed: it would first wait out the reply still to come.
+                        // No QUIT behind a transfer left unconfirmed: it would first wait out the reply still to come.
                         transfer.Config.DisconnectWithQuit = false;
                     }
 
                     _transfers.Return(transfer, reusable);
-                }, ConfirmOn(transfer), ConfirmReadOn(transfer));
+                }, ConfirmOn(transfer), ConfirmReadOn(transfer), WholeFileOf(stream, download));
             }
             catch (Exception) when (!transfer.IsConnected && !ct.IsCancellationRequested && attempt == 0)
             {
@@ -401,10 +402,11 @@ public sealed class FtpFileSystem : IVirtualFileSystem, IModifiedTimeWriter, IKe
             var stream = await open(_client, remotePath);
 
             // The gate is handed back when the stream is closed, however the transfer went; a transfer counts as use.
-            return new TransferStream(stream, download, finished =>
+            TransferStream? transferStream = null;
+            return transferStream = new TransferStream(stream, download, finished =>
             {
                 Touch();
-                if (download || finished)
+                if (finished || (download && !transferStream!.EndedInSilence))
                 {
                     _gate.Release();
                 }
@@ -412,7 +414,7 @@ public sealed class FtpFileSystem : IVirtualFileSystem, IModifiedTimeWriter, IKe
                 {
                     _ = DropThenReleaseGateAsync();
                 }
-            }, ConfirmOn(_client), ConfirmReadOn(_client));
+            }, ConfirmOn(_client), ConfirmReadOn(_client), WholeFileOf(stream, download));
         }
         catch (Exception ex)
         {
@@ -427,7 +429,15 @@ public sealed class FtpFileSystem : IVirtualFileSystem, IModifiedTimeWriter, IKe
     }
 
     /// <summary>
-    /// An upload left without the server's word on it (aborted, closed without waiting): that word may
+    /// Whether every byte the server announced (SIZE, asked by FluentFTP before RETR) has been read. Never
+    /// true when it announced none: silence at the end is then all there is to go by, and it is a failure.
+    /// </summary>
+    private static Func<bool>? WholeFileOf(Stream stream, bool download) =>
+        download ? () => stream.Length > 0 && stream.Position == stream.Length : null;
+
+    /// <summary>
+    /// A transfer left without the server's word on it (an upload aborted or closed without waiting, a whole
+    /// download the server went silent after): that word may
     /// still be on its way, and the next command on this connection would take it for its own answer
     /// (TRAP-100). The next use connects afresh.
     /// </summary>

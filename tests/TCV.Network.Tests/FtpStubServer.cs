@@ -42,6 +42,15 @@ internal sealed class FtpStubServer : IDisposable
     /// <summary>Holds the reply to a RETR back after the data connection has closed.</summary>
     public TaskCompletionSource? DownloadReplyGate { get; set; }
 
+    /// <summary>Set: the data connection of a RETR stays open until this, though everything has been sent.</summary>
+    public TaskCompletionSource? DownloadCloseGate { get; set; }
+
+    /// <summary>The server says nothing at all to a RETR: no data, no reply.</summary>
+    public bool NeverAnswersRetr { get; set; }
+
+    /// <summary>The server does not know SIZE, so a download cannot tell a whole file from a short one.</summary>
+    public bool RefusesSize { get; set; }
+
     /// <summary>Set: the final reply waits for this, as a server still writing the file would.</summary>
     public TaskCompletionSource? FinalReplyGate { get; set; }
 
@@ -135,6 +144,7 @@ internal sealed class FtpStubServer : IDisposable
 
         FinalReplyGate?.TrySetResult();
         DownloadReplyGate?.TrySetResult();
+        DownloadCloseGate?.TrySetResult();
     }
 
     private async Task AcceptLoopAsync()
@@ -212,7 +222,7 @@ internal sealed class FtpStubServer : IDisposable
                                 await writer.WriteLineAsync("200 OK");
                                 break;
                             case "SIZE":
-                                await writer.WriteLineAsync(_stored.TryGetValue(argument, out var size)
+                                await writer.WriteLineAsync(!RefusesSize && _stored.TryGetValue(argument, out var size)
                                     ? string.Create(CultureInfo.InvariantCulture, $"213 {size}")
                                     : "550 No such file");
                                 break;
@@ -347,10 +357,19 @@ internal sealed class FtpStubServer : IDisposable
             return;
         }
 
+        if (NeverAnswersRetr)
+        {
+            return;
+        }
+
         await writer.WriteLineAsync("150 Sending");
         using (var data = await passive.AcceptTcpClientAsync(ct))
         {
             await data.GetStream().WriteAsync(new byte[DownloadSendsOnly ?? size], ct);
+            if (DownloadCloseGate is { } closing)
+            {
+                await closing.Task.WaitAsync(ct);
+            }
         }
 
         if (DownloadReplyGate is { } gate)

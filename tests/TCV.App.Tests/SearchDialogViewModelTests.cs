@@ -137,6 +137,86 @@ public sealed class SearchDialogViewModelTests : IDisposable
         vm.HasError.Should().BeFalse();
     }
 
+    /// <summary>The report behind this: a .png in plain sight, "found 0", and not a word about .gitignore.</summary>
+    [Fact]
+    public async Task Start_ByDefault_FindsFilesThatGitignoreLists()
+    {
+        var fs = Project(1);
+        fs.AddFile("/proj/.gitignore", Encoding.UTF8.GetBytes("*.png\n"));
+        fs.AddFile("/proj/header.png", [1]);
+        var vm = Create(fs);
+        vm.NamePattern = "header";
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        vm.Results.Select(r => r.Name).Should().Equal("header.png");
+        vm.SkippedText.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SearchSkipped_FindsWhatTheRulesLeftOut_AndKeepsTheForm()
+    {
+        var fs = Project(1);
+        fs.AddFile("/proj/.gitignore", Encoding.UTF8.GetBytes("*.png\n"));
+        fs.AddFile("/proj/header.png", [1]);
+        fs.AddFile("/proj/header.min.js", [1]);
+        var vm = Create(fs);
+        vm.NamePattern = "header";
+        vm.RespectGitignore = true;
+        vm.ExcludePatterns = "*.min.js";
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        vm.Results.Should().BeEmpty();
+        vm.SkippedText.Should().NotBeEmpty("an empty list has to say that something was left out");
+
+        await vm.SearchSkippedCommand.ExecuteAsync(null);
+
+        vm.Results.Select(r => r.Name).Should().BeEquivalentTo("header.png", "header.min.js");
+        vm.SkippedText.Should().BeEmpty();
+        vm.StatusText.Should().Contain("Search_WithSkipped");
+        vm.RespectGitignore.Should().BeTrue();
+        vm.ExcludePatterns.Should().Be("*.min.js");
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        vm.Results.Should().BeEmpty("the lifted rules were for one search only");
+    }
+
+    [Fact]
+    public async Task Start_FoldersOnly_DoesNotOfferToSearchSkippedFiles()
+    {
+        var fs = Project(1);
+        fs.AddFile("/proj/header.min.js", [1]);
+        var vm = Create(fs);
+        vm.DirectoriesOnly = true;
+        vm.ExcludePatterns = "*.min.js";
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        vm.SkippedText.Should().BeEmpty("a skipped file could never be a hit of a folder search");
+    }
+
+    [Fact]
+    public async Task Clear_WhileSearching_DoesNotBringTheSkippedLineBack()
+    {
+        var fs = Project(3);
+        fs.AddFile("/proj/a.min.js", [1]);
+        var vm = Create(fs);
+        vm.ExcludePatterns = "*.min.js";
+        vm.Results.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
+            {
+                vm.ClearCommand.Execute(null);
+            }
+        };
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        vm.SkippedText.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Start_MoreHitsThanTheCap_StopsAtTheCapAndSaysSo()
     {

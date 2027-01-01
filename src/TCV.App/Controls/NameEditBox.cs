@@ -85,17 +85,23 @@ public sealed class NameEditBox : TextBox
         }
     }
 
+    // A weak subscription (TRAP-114): the entry outlives the box. The panel keeps the entries of unchanged
+    // files from one listing to the next (FileListViewModel's cache), while a refresh resets Files and the
+    // grid lets its rows go; the box in a dropped row is not told (its cell still shows the old entry, the
+    // binding of a disconnected row keeps its last value). A plain += made every kept entry hold one dead
+    // row per refresh: a panel left on a folder the watcher reloads every few seconds (AppData\Local) grew
+    // by ~4 MB a reload, to 8 GB in a couple of hours.
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (_observed is not null)
         {
-            _observed.PropertyChanged -= OnEntryPropertyChanged;
+            PropertyChangedEventManager.RemoveHandler(_observed, OnEntryPropertyChanged, nameof(FileEntryViewModel.NameEditError));
         }
 
         _observed = e.NewValue as FileEntryViewModel;
         if (_observed is not null)
         {
-            _observed.PropertyChanged += OnEntryPropertyChanged;
+            PropertyChangedEventManager.AddHandler(_observed, OnEntryPropertyChanged, nameof(FileEntryViewModel.NameEditError));
         }
     }
 

@@ -69,6 +69,7 @@
     <sys:String x:Key="Search_Exclude">Escludi:</sys:String>
     <sys:String x:Key="Search_ExcludeHint">Sintassi .gitignore, separata da ";": bin/;obj/;*.min.js;!keep.min.js</sys:String>
     <sys:String x:Key="Search_Gitignore">Rispetta .gitignore</sys:String>
+    <sys:String x:Key="Search_GitignoreHint">Tralascia ciò che è elencato nel .gitignore del progetto: file di compilazione, pacchetti scaricati, log. Utile per cercare nel contenuto del codice; senza la spunta si cerca in tutti i file.</sys:String>
     <sys:String x:Key="Search_Encoding">Codifica:</sys:String>
     <sys:String x:Key="Search_Context">Contesto:</sys:String>
     <sys:String x:Key="Search_Size">Dimensione:</sys:String>
@@ -1802,6 +1803,10 @@
     <sys:String x:Key="Search_Truncated"> (limite dei risultati raggiunto: restringere la ricerca per vedere il resto)</sys:String>
     <sys:String x:Key="Search_Unreadable"> · {0} cartelle non leggibili</sys:String>
     <sys:String x:Key="Search_TimedOut"> · {0} file ignorati: l'espressione ha impiegato troppo tempo su di essi</sys:String>
+    <sys:String x:Key="Search_Skipped">Saltati in base alle regole: cartelle {0}, file {1}</sys:String>
+    <sys:String x:Key="Search_IncludeSkipped">Cerca anche lì</sys:String>
+    <sys:String x:Key="Search_SkippedHint">Esclusi: file nascosti e di sistema, .gitignore, il campo «Escludi» e le cartelle .git, .hg e .svn. Una cartella saltata conta una sola volta. Il pulsante ripete la ricerca includendo tutto; le impostazioni qui sopra non cambiano.</sys:String>
+    <sys:String x:Key="Search_WithSkipped">, compresi gli elementi saltati</sys:String>
     <sys:String x:Key="Search_RegexError">Espressione non valida: {0}</sys:String>
     <sys:String x:Key="Search_NothingSelected">Nulla di selezionato</sys:String>
     <sys:String x:Key="Search_MountGone">Nessun pannello mostra più {0}, quindi la corrispondenza non può essere aperta. Aprirlo di nuovo e cercare lì.</sys:String>
@@ -2004,7 +2009,7 @@ Il caricamento ora sostituisce tali modifiche sul server. Sostituire la copia su
     <sys:String x:Key="Help_Cmd_CloseOtherTabs">Chiude tutte le schede del pannello tranne quella corrente; le schede bloccate restano.</sys:String>
     <sys:String x:Key="Help_Cmd_ToggleLockTab">Blocca la scheda sulla sua cartella (icona del lucchetto): non può essere chiusa e, ogni volta che vi si torna, riapre quella cartella. Eseguire di nuovo per sbloccare.</sys:String>
     <sys:String x:Key="Help_Cmd_RenameTab">Assegna alla scheda un nome proprio al posto del nome della cartella (anche con doppio clic sulla scheda). Un nome vuoto ripristina il nome della cartella.</sys:String>
-    <sys:String x:Key="Help_Cmd_Search">Ricerca di file: per maschera del nome o espressione regolare, per contenuto, dimensione e attributi, anche negli archivi e nel rispetto di .gitignore; i criteri si possono salvare come preimpostazioni. Mostra nel pannello elenca i risultati nel pannello attivo, dove i comandi consueti agiscono su di essi. Cerca nei dischi locali.</sys:String>
+    <sys:String x:Key="Help_Cmd_Search">Ricerca di file: per maschera del nome o espressione regolare, per contenuto, dimensione e attributi, anche negli archivi e, se lo si desidera, nel rispetto di .gitignore; i criteri si possono salvare come preimpostazioni. Mostra nel pannello elenca i risultati nel pannello attivo, dove i comandi consueti agiscono su di essi. Cerca nei dischi locali.</sys:String>
     <sys:String x:Key="Help_Cmd_MultiRename">Rinomina in blocco con un modello ([N] nome, [E] estensione, [C] contatore, [D] e [T] data e ora, [P] cartella), sostituzione con espressioni regolari, inserimento ed eliminazione di caratteri e cambi di maiuscole/minuscole. L'anteprima mostra subito i conflitti; Rinomina chiude la finestra e il batch viene eseguito in background; «Annulla rinomina» nel registro delle operazioni ripristina i vecchi nomi (su un server, quando un pannello vi è collegato). In un archivio ZIP l'intero batch è un'unica riscrittura dell'archivio, tutto o niente; gli altri formati di archivio sono di sola lettura.</sys:String>
     <sys:String x:Key="Help_Cmd_OperationLog">Cronologia delle operazioni sui file, proprie e degli agenti: copia, spostamento, eliminazione, rinomina, creazione, compressione ed estrazione, download e upload (la coda di trasferimento e i salvataggi di un file aperto da un server), con esito ed errori. Una riga può essere salvata come operazione riutilizzabile. L'unica cosa che il registro può annullare è un batch di rinomina o la rinomina con IA (Annulla rinomina); per il resto la via del ritorno è il Cestino.</sys:String>
     <sys:String x:Key="Help_Cmd_BackgroundOperations">Mostra di nuovo le finestre di avanzamento nascoste con «In background». Una copia, uno spostamento o un'eliminazione prosegue con la finestra nascosta; la barra di stato mostra quante operazioni sono in background e a che punto sono, e un clic su di essa le elenca, ognuna con il suo avanzamento o «in coda», per mostrarne la finestra o annullarla. Le operazioni con un server da un lato vanno accanto a quelle sul disco, quindi un download lungo non trattiene una copia locale.</sys:String>

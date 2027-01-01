@@ -19,13 +19,28 @@ namespace TCV.Network;
 /// but leaves the connection clean. Only an asynchronous close can wait: a synchronous one reports
 /// the transfer as unfinished, since the reply is still to come (TRAP-100).
 /// </param>
+/// <param name="confirmDownload">Waits for the server's word on a download whose data has run out, and throws when it is not a yes.</param>
+/// <param name="wholeFile">
+/// Whether every byte the server announced has been read. Silence is then no reason to throw the file away:
+/// a data connection nobody closes, or a reply that never comes, ends the download all the same (TRAP-115). An explicit no still fails it. The connection is not used again.
+/// </param>
 internal sealed class TransferStream(
-    Stream inner, bool download, Action<bool> closed, Func<Task>? confirmUpload = null, Func<CancellationToken, Task>? confirmDownload = null)
+    Stream inner, bool download, Action<bool> closed, Func<Task>? confirmUpload = null, Func<CancellationToken, Task>? confirmDownload = null,
+    Func<bool>? wholeFile = null)
     : Stream, IAbortableWriteStream
 {
+    /// <summary>
+    /// How long the server has, once the whole file is here, to close the data connection, and then to reply.
+    /// It does both at once; waiting any longer at 100 % looks like a hang.
+    /// </summary>
+    internal static readonly TimeSpan CloseWait = TimeSpan.FromSeconds(5);
+
     private int _closed;
     private bool _reachedEnd;
     private bool _faulted;
+
+    /// <summary>The whole file came, but not the server's word on it, which may still be on its way.</summary>
+    public bool EndedInSilence { get; private set; }
 
     public override bool CanRead => inner.CanRead;
     public override bool CanSeek => inner.CanSeek;
@@ -45,10 +60,12 @@ internal sealed class TransferStream(
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        var read = Guard(() => inner.Read(buffer, offset, count));
-        if (ReachesEnd(read, count) && confirmDownload is not null)
+        // The waits run off this thread: whoever reads synchronously may own a context they would need to come back to.
+        var read = !_reachedEnd && count > 0 && wholeFile?.Invoke() == true
+            ? Guard(() => Task.Run(() => ReadPastWholeFileAsync(buffer.AsMemory(offset, count), CancellationToken.None)).GetAwaiter().GetResult())
+            : Guard(() => inner.Read(buffer, offset, count));
+        if (ReachesEnd(read, count) && !EndedInSilence && confirmDownload is not null)
         {
-            // Off this thread: whoever reads synchronously may own a context the wait would need to come back to.
             Task.Run(() => ConfirmDownloadAsync(CancellationToken.None)).GetAwaiter().GetResult();
         }
 
@@ -60,7 +77,9 @@ internal sealed class TransferStream(
         int read;
         try
         {
-            read = await inner.ReadAsync(buffer, ct);
+            read = !_reachedEnd && buffer.Length > 0 && wholeFile?.Invoke() == true
+                ? await ReadPastWholeFileAsync(buffer, ct)
+                : await inner.ReadAsync(buffer, ct);
         }
         catch
         {
@@ -68,7 +87,7 @@ internal sealed class TransferStream(
             throw;
         }
 
-        if (ReachesEnd(read, buffer.Length) && confirmDownload is not null)
+        if (ReachesEnd(read, buffer.Length) && !EndedInSilence && confirmDownload is not null)
         {
             await ConfirmDownloadAsync(ct);
         }
@@ -109,15 +128,52 @@ internal sealed class TransferStream(
         return true;
     }
 
-    private async Task ConfirmDownloadAsync(CancellationToken ct)
+    /// <summary>
+    /// The read after the last byte announced: normally the end, at once. More data means the file has grown,
+    /// and is passed on. A connection that stays open or breaks here has nothing left to give.
+    /// </summary>
+    private async Task<int> ReadPastWholeFileAsync(Memory<byte> buffer, CancellationToken ct)
     {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(CloseWait);
         try
         {
-            await confirmDownload!(ct);
+            return await inner.ReadAsync(buffer, patience.Token);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TimeoutException or IOException)
+        {
+            ct.ThrowIfCancellationRequested();
+            EndInSilence();
+            return 0;
+        }
+    }
+
+    private void EndInSilence()
+    {
+        EndedInSilence = true;
+        _faulted = true;
+    }
+
+    private async Task ConfirmDownloadAsync(CancellationToken ct)
+    {
+        var whole = wholeFile?.Invoke() == true;
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        if (whole)
+        {
+            patience.CancelAfter(CloseWait);
+        }
+
+        try
+        {
+            await confirmDownload!(patience.Token);
         }
         catch (FtpTransferRefusedException)
         {
             throw;   // the server has answered: the download failed, the connection is as good as before
+        }
+        catch (Exception ex) when (whole && !ct.IsCancellationRequested && ex is IOException or OperationCanceledException)
+        {
+            EndInSilence();
         }
         catch
         {

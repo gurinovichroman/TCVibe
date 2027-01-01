@@ -47,6 +47,47 @@ public class RipgrepSearchTests
     }
 
     [Fact]
+    public async Task SearchAsync_RulesLeaveThingsOut_CountsEachFolderAndFileOnce()
+    {
+        var vfs = new MemoryVfs()
+            .Add("/.gitignore", "bin/\n*.log\n")
+            .Add("/keep.cs")
+            .Add("/app.log")
+            .Add("/bin/a.cs")
+            .Add("/bin/b.cs")
+            .Add("/lib/x.min.js")
+            .Add("/.git/HEAD");
+        var engine = new SearchEngine(vfs);
+
+        await foreach (var _ in engine.SearchAsync("/", new SearchCriteria { NamePattern = "nothing", ExcludePatterns = "*.min.js" }))
+        {
+        }
+
+        engine.SkippedDirectories.Should().Be(2, "bin by .gitignore and .git by SkipDirectories");
+        engine.SkippedFiles.Should().Be(2, "app.log by .gitignore and x.min.js by the exclude mask");
+    }
+
+    [Fact]
+    public async Task IncludeSkipped_LiftsEveryRuleThatWasCounted()
+    {
+        var vfs = new MemoryVfs()
+            .Add("/.gitignore", "*.log\n")
+            .Add("/app.log")
+            .Add("/x.min.js")
+            .Add("/.git/HEAD");
+        var criteria = new SearchCriteria { FilesOnly = true, ExcludePatterns = "*.min.js" };
+        criteria.IncludeSkipped();
+        var engine = new SearchEngine(vfs);
+
+        var names = new List<string>();
+        await foreach (var r in engine.SearchAsync("/", criteria))
+            names.Add(r.Entry.Name);
+
+        names.Should().BeEquivalentTo(".gitignore", "app.log", "x.min.js", "HEAD");
+        (engine.SkippedDirectories + engine.SkippedFiles).Should().Be(0);
+    }
+
+    [Fact]
     public async Task SearchAsync_NestedGitignore_AppliesToItsSubtreeOnly()
     {
         var vfs = new MemoryVfs()
